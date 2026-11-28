@@ -15,8 +15,9 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  test:
+  build:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -27,19 +28,7 @@ jobs:
         run: npm ci
       - name: Test unitari
         run: npm run test:unit
-
-  build:
-    needs: test
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "22"
-          cache: npm
-      - name: Installa le dipendenze
-        run: npm ci
-      - name: Costruisci il sito (YuNet verificato con il checksum ufficiale)
+      - name: Costruisci il sito
         run: node scripts/build-site.mjs --strict
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
